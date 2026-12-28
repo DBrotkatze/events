@@ -139,7 +139,16 @@ EventEmitter.prototype.emit = function emit(type) {
       throw er; // Unhandled 'error' event
     }
     // At least give some kind of context to the user
-    var err = new Error('Unhandled error.' + (er ? ' (' + er.message + ')' : ''));
+    var detail = er != null && er.message !== undefined ? er.message : er;
+    var description = '';
+    if (args.length) {
+      try {
+        description = ' (' + String(detail) + ')';
+      } catch (e) {
+        description = ' (' + Object.prototype.toString.call(detail) + ')';
+      }
+    }
+    var err = new Error('Unhandled error.' + description);
     err.context = er;
     throw err; // Unhandled 'error' event
   }
